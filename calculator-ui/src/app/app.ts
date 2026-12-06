@@ -15,6 +15,7 @@ export class App {
     operator: Operator | null = null;
     errorMessage = '';
     isCalculating = false;
+    memory: string | null = null;
     showHistory = false;
     history: { expression: string; result: string }[] = [];
 
@@ -55,30 +56,37 @@ export class App {
         this.operator = null;
     }
 
-    async calculate(): Promise<void> {
-        if (
-            this.firstNumber === null ||
-            this.operator === null ||
-            this.isCalculating
-        ) {
+    async calculate(memoryOperator?: '+' | '-'): Promise<void> {
+        const left = memoryOperator ? (this.memory ?? '0') : this.firstNumber;
+        const operator = memoryOperator ?? this.operator;
+        const right = this.display;
+
+        if (left === null || operator === null || this.isCalculating) {
             return;
         }
 
         this.errorMessage = '';
         this.isCalculating = true;
-        const expression = `${this.firstNumber} ${this.operator} ${this.display}`;
 
         try {
             const response = await firstValueFrom(
                 this.http.post<{ result: string }>('/api/calculate', {
-                    left: this.firstNumber,
-                    right: this.display,
-                    operator: this.operator
+                    left,
+                    right,
+                    operator
                 })
             );
 
+            if (memoryOperator) {
+                this.memory = response.result;
+                return;
+            }
+
             this.display = response.result;
-            this.history.unshift({ expression, result: response.result });
+            this.history.unshift({
+                expression: `${left} ${operator} ${right}`,
+                result: response.result
+            });
             this.firstNumber = null;
             this.operator = null;
             this.replaceDisplay = true;
@@ -94,5 +102,15 @@ export class App {
             this.isCalculating = false;
             this.changeDetector.markForCheck();
         }
+    }
+
+    recallMemory(): void {
+        if (this.memory === null) {
+            return;
+        }
+
+        this.errorMessage = '';
+        this.display = this.memory;
+        this.replaceDisplay = true;
     }
 }

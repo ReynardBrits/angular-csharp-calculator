@@ -1,47 +1,104 @@
-<main>
-    <h1>Calculator</h1>
+<main class="workspace" [class.history-open]="showHistory">
+    <header class="page-header">
+        <h1>Calculator</h1>
 
-    @if (operator) {
-        <p>{{ firstNumber }} {{ operator }}</p>
-    }
+        <button
+            class="history-toggle"
+            type="button"
+            (click)="showHistory = !showHistory"
+            [attr.aria-expanded]="showHistory"
+            aria-controls="calculation-history">
+            {{ showHistory ? 'Hide history' : 'Show history' }}
+        </button>
+    </header>
 
-    <output aria-label="Calculator display">{{ display }}</output>
+    <div class="layout">
+        <section class="calculator" aria-label="Calculator">
+            <div class="screen">
+                <div class="screen-top">
+                    @if (memory !== null) {
+                        <span class="memory-indicator" aria-label="Memory stored">M</span>
+                    }
 
-    @if (errorMessage) {
-        <p role="alert">{{ errorMessage }}</p>
-    }
+                    <span class="expression">
+                        @if (operator) {
+                            {{ firstNumber }} {{ operator === '*' ? '×' : operator === '/' ? '÷' : operator }}
+                        }
+                    </span>
+                </div>
 
-    <fieldset class="keypad" aria-label="Calculator keypad" [disabled]="isCalculating">
-        <button type="button" (click)="clearAll()">AC</button>
-        <button type="button" (click)="clearEntry()">CE</button>
+                <output
+                    class="display"
+                    [class.long-result]="display.length > 10"
+                    aria-label="Calculator display">
+                    {{ display }}
+                </output>
+            </div>
 
-        @for (digit of digits; track digit) {
-            <button type="button" (click)="enterDigit(digit)">
-                {{ digit }}
-            </button>
-        }
+            <div class="message">
+                @if (errorMessage) {
+                    <p role="alert">{{ errorMessage }}</p>
+                }
+            </div>
 
-        <button type="button" (click)="selectOperator('+')">+</button>
-        <button type="button" (click)="selectOperator('-')">−</button>
-        <button type="button" (click)="selectOperator('*')">×</button>
-        <button type="button" (click)="selectOperator('/')">÷</button>
-        <button type="button" (click)="calculate()">=</button>
-    </fieldset>
+            <fieldset
+                class="controls"
+                aria-label="Calculator keypad"
+                [disabled]="isCalculating">
+                <div class="memory-row">
+                    <button type="button" (click)="calculate('+')" aria-label="Add to memory">M+</button>
+                    <button type="button" (click)="calculate('-')" aria-label="Subtract from memory">M−</button>
+                    <button type="button" (click)="recallMemory()" [disabled]="memory === null">Recall</button>
+                </div>
 
-    <button
-        type="button"
-        (click)="showHistory = !showHistory"
-        [attr.aria-expanded]="showHistory">
-        {{ showHistory ? 'Hide History' : 'Show History' }}
-    </button>
+                <div class="keypad">
+                    <button class="clear key-wide" type="button" (click)="clearAll()" aria-label="Clear all">AC</button>
+                    <button class="clear" type="button" (click)="clearEntry()" aria-label="Clear entry">CE</button>
+                    <button class="operator" type="button" (click)="selectOperator('/')" aria-label="Divide">÷</button>
 
-    @if (showHistory) {
-        <ul aria-label="Calculation history">
-            @for (entry of history; track entry) {
-                <li>{{ entry.expression }} = {{ entry.result }}</li>
-            } @empty {
-                <li>No calculations yet.</li>
-            }
-        </ul>
-    }
+                    @for (digit of digits; track digit) {
+                        <button
+                            type="button"
+                            [class.key-wide]="digit === '0'"
+                            (click)="enterDigit(digit)">
+                            {{ digit }}
+                        </button>
+
+                        @switch (digit) {
+                            @case ('9') {
+                                <button class="operator" type="button" (click)="selectOperator('*')" aria-label="Multiply">×</button>
+                            }
+                            @case ('6') {
+                                <button class="operator" type="button" (click)="selectOperator('-')" aria-label="Subtract">−</button>
+                            }
+                            @case ('3') {
+                                <button class="operator" type="button" (click)="selectOperator('+')" aria-label="Add">+</button>
+                            }
+                        }
+                    }
+
+                    <button class="equals key-wide" type="button" (click)="calculate()" aria-label="Equals">=</button>
+                </div>
+            </fieldset>
+        </section>
+
+        <section
+            id="calculation-history"
+            class="history"
+            aria-labelledby="history-title"
+            [hidden]="!showHistory">
+            <h2 id="history-title">History</h2>
+
+            <ul>
+                @for (entry of history; track entry) {
+                    <li>
+                        <span>{{ entry.expression }}</span>
+                        <strong>= {{ entry.result }}</strong>
+                    </li>
+                } @empty {
+                    <li class="empty-history">No calculations yet.</li>
+                }
+            </ul>
+        </section>
+    </div>
 </main>

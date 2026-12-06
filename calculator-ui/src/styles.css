@@ -1,1 +1,11 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: #eef2f9;
+    color: #18253e;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
