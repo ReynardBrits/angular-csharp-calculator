@@ -1,0 +1,47 @@
+<main>
+    <h1>Calculator</h1>
+
+    @if (operator) {
+        <p>{{ firstNumber }} {{ operator }}</p>
+    }
+
+    <output aria-label="Calculator display">{{ display }}</output>
+
+    @if (errorMessage) {
+        <p role="alert">{{ errorMessage }}</p>
+    }
+
+    <fieldset class="keypad" aria-label="Calculator keypad" [disabled]="isCalculating">
+        <button type="button" (click)="clearAll()">AC</button>
+        <button type="button" (click)="clearEntry()">CE</button>
+
+        @for (digit of digits; track digit) {
+            <button type="button" (click)="enterDigit(digit)">
+                {{ digit }}
+            </button>
+        }
+
+        <button type="button" (click)="selectOperator('+')">+</button>
+        <button type="button" (click)="selectOperator('-')">−</button>
+        <button type="button" (click)="selectOperator('*')">×</button>
+        <button type="button" (click)="selectOperator('/')">÷</button>
+        <button type="button" (click)="calculate()">=</button>
+    </fieldset>
+
+    <button
+        type="button"
+        (click)="showHistory = !showHistory"
+        [attr.aria-expanded]="showHistory">
+        {{ showHistory ? 'Hide History' : 'Show History' }}
+    </button>
+
+    @if (showHistory) {
+        <ul aria-label="Calculation history">
+            @for (entry of history; track entry) {
+                <li>{{ entry.expression }} = {{ entry.result }}</li>
+            } @empty {
+                <li>No calculations yet.</li>
+            }
+        </ul>
+    }
+</main>

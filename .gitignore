@@ -1,0 +1,16 @@
+# Angular dependencies and build output
+node_modules/
+.angular/
+dist/
+
+# .NET build output
+[Bb]in/
+[Oo]bj/
+
+# Local settings
+.vs/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
