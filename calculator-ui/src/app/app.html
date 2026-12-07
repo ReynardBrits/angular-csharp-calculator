@@ -22,7 +22,7 @@
 
                     <span class="expression">
                         @if (operator) {
-                            {{ firstNumber }} {{ operator === '*' ? '×' : operator === '/' ? '÷' : operator }}
+                            {{ firstNumber }} {{ operator === '*' ? 'x' : operator === '/' ? '÷' : operator }}
                         }
                     </span>
                 </div>
@@ -98,7 +98,7 @@
                             type="button"
                             (click)="useValue(entry.result)"
                             [disabled]="isCalculating"
-                            [attr.aria-label]="'Use result ' + entry.result + ' from' + entry.expression">
+                            [attr.aria-label]="'Use result ' + entry.result + ' from ' + entry.expression">
                             <span>{{entry.expression}}</span>
                             <strong>= {{entry.result}}</strong>
                         </button>
