@@ -93,8 +93,15 @@
             <ul>
                 @for (entry of history; track entry) {
                     <li>
-                        <span>{{ entry.expression }}</span>
-                        <strong>= {{ entry.result }}</strong>
+                        <button
+                            class="history-entry"
+                            type="button"
+                            (click)="useValue(entry.result)"
+                            [disabled]="isCalculating"
+                            [attr.aria-label]="'Use result ' + entry.result + ' from' + entry.expression">
+                            <span>{{entry.expression}}</span>
+                            <strong>= {{entry.result}}</strong>
+                        </button>
                     </li>
                 } @empty {
                     <li class="empty-history">No calculations yet.</li>

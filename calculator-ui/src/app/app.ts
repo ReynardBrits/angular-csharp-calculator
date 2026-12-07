@@ -123,12 +123,14 @@ export class App {
     }
 
     recallMemory(): void {
-        if (this.memory === null) {
-            return;
+        if (this.memory !== null) {
+            this.useValue(this.memory);
         }
+    }
 
+    useValue(value: string): void {
         this.errorMessage = '';
-        this.display = this.memory;
+        this.display = value;
         this.replaceDisplay = true;
     }
 }
