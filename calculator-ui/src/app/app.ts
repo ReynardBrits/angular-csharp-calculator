@@ -23,10 +23,13 @@ export class App {
 
     // After an operator, result, or recall, the next digit starts a fresh entry.
     private replaceDisplay = false;
+    private waitingForSecondNumber = false;
     private readonly http = inject(HttpClient);
     private readonly changeDetector = inject(ChangeDetectorRef);
 
     enterDigit(digit: string): void {
+        this.waitingForSecondNumber = false;
+
         if (this.replaceDisplay || this.display === '0') {
             this.display = digit;
             this.replaceDisplay = false;
@@ -38,8 +41,9 @@ export class App {
 
     enterDecimal(): void {
         this.errorMessage = '';
+        this.waitingForSecondNumber = false;
 
-        if(this.replaceDisplay) {
+        if (this.replaceDisplay) {
             this.display = '0.';
             this.replaceDisplay = false;
             return;
@@ -50,20 +54,27 @@ export class App {
         }
     }
 
-    selectOperator(operator: Operator): void {
-        // Keep the first operand if the user changes the pending operator.
-        if (this.firstNumber === null) {
-            this.firstNumber = this.display.replace(/\.$/,'');
-            this.replaceDisplay = true;
+    async selectOperator(operator: Operator): Promise<void> {
+        if (this.isCalculating) {
+            return;
         }
 
+        if (this.operator !== null && !this.waitingForSecondNumber) {
+            await this.calculate(undefined, operator);
+            return;
+        }
+
+        this.firstNumber = this.display.replace(/\.$/, '');
         this.operator = operator;
+        this.replaceDisplay = true;
+        this.waitingForSecondNumber = true;
     }
 
     clearEntry(): void {
         this.errorMessage = '';
         this.display = '0';
         this.replaceDisplay = false;
+        this.waitingForSecondNumber = false;
     }
 
     clearAll(): void {
@@ -72,11 +83,14 @@ export class App {
         this.operator = null;
     }
 
-    async calculate(memoryOperator?: '+' | '-'): Promise<void> {
+    async calculate(
+        memoryOperator?: '+' | '-',
+        nextOperator: Operator | null = null
+    ): Promise<void> {
         // Memory uses the same API with the stored value as its first operand.
         const left = memoryOperator ? (this.memory ?? '0') : this.firstNumber;
         const operator = memoryOperator ?? this.operator;
-        const right = this.display.replace(/\.$/,'');
+        const right = this.display.replace(/\.$/, '');
 
         if (left === null || operator === null || this.isCalculating) {
             return;
@@ -104,9 +118,10 @@ export class App {
                 expression: `${left} ${operator} ${right}`,
                 result: response.result
             });
-            this.firstNumber = null;
-            this.operator = null;
+            this.firstNumber = nextOperator === null ? null : response.result;
+            this.operator = nextOperator;
             this.replaceDisplay = true;
+            this.waitingForSecondNumber = nextOperator !== null;
         } catch (error) {
             const apiMessage = error instanceof HttpErrorResponse
                 ? error.error?.error
@@ -132,5 +147,6 @@ export class App {
         this.errorMessage = '';
         this.display = value;
         this.replaceDisplay = true;
+        this.waitingForSecondNumber = false;
     }
 }
