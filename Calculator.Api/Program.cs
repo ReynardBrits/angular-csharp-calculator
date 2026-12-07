@@ -34,6 +34,7 @@ app.MapPost("/api/calculate", (CalculationRequest request) =>
                 return Results.BadRequest(new { error = "Unknown operator." });
         }
 
+        // Return decimal text so the browser can display the value without rounding it.
         return Results.Ok(new
         {
             result = result.ToString(CultureInfo.InvariantCulture)

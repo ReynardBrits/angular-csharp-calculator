@@ -21,6 +21,7 @@ export class App {
 
     readonly digits = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0'];
 
+    // After an operator, result, or recall, the next digit starts a fresh entry.
     private replaceDisplay = false;
     private readonly http = inject(HttpClient);
     private readonly changeDetector = inject(ChangeDetectorRef);
@@ -50,6 +51,7 @@ export class App {
     }
 
     selectOperator(operator: Operator): void {
+        // Keep the first operand if the user changes the pending operator.
         if (this.firstNumber === null) {
             this.firstNumber = this.display.replace(/\.$/,'');
             this.replaceDisplay = true;
@@ -71,6 +73,7 @@ export class App {
     }
 
     async calculate(memoryOperator?: '+' | '-'): Promise<void> {
+        // Memory uses the same API with the stored value as its first operand.
         const left = memoryOperator ? (this.memory ?? '0') : this.firstNumber;
         const operator = memoryOperator ?? this.operator;
         const right = this.display.replace(/\.$/,'');
@@ -114,6 +117,7 @@ export class App {
                 : 'Could not calculate. Check that the C# API is running.';
         } finally {
             this.isCalculating = false;
+            // Refresh the template after the asynchronous response.
             this.changeDetector.markForCheck();
         }
     }
