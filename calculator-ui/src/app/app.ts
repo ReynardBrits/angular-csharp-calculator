@@ -35,9 +35,23 @@ export class App {
         this.display += digit;
     }
 
+    enterDecimal(): void {
+        this.errorMessage = '';
+
+        if(this.replaceDisplay) {
+            this.display = '0.';
+            this.replaceDisplay = false;
+            return;
+        }
+
+        if (!this.display.includes('.')) {
+            this.display += '.';
+        }
+    }
+
     selectOperator(operator: Operator): void {
         if (this.firstNumber === null) {
-            this.firstNumber = this.display;
+            this.firstNumber = this.display.replace(/\.$/,'');
             this.replaceDisplay = true;
         }
 
@@ -59,7 +73,7 @@ export class App {
     async calculate(memoryOperator?: '+' | '-'): Promise<void> {
         const left = memoryOperator ? (this.memory ?? '0') : this.firstNumber;
         const operator = memoryOperator ?? this.operator;
-        const right = this.display;
+        const right = this.display.replace(/\.$/,'');
 
         if (left === null || operator === null || this.isCalculating) {
             return;

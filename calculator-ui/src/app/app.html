@@ -59,7 +59,6 @@
                     @for (digit of digits; track digit) {
                         <button
                             type="button"
-                            [class.key-wide]="digit === '0'"
                             (click)="enterDigit(digit)">
                             {{ digit }}
                         </button>
@@ -76,6 +75,8 @@
                             }
                         }
                     }
+
+                    <button type="button" (click)="enterDecimal()" aria-label="Decimal point">.</button>
 
                     <button class="equals key-wide" type="button" (click)="calculate()" aria-label="Equals">=</button>
                 </div>
