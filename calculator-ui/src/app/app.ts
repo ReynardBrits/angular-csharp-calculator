@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 type Operator = '+' | '-' | '*' | '/';
@@ -26,6 +26,79 @@ export class App {
     private waitingForSecondNumber = false;
     private readonly http = inject(HttpClient);
     private readonly changeDetector = inject(ChangeDetectorRef);
+
+    @HostListener('window:keydown', ['$event'])
+    handleKeydown(event: KeyboardEvent): void {
+        const target = event.target;
+
+        // Leave browser shortcuts and typing in text fields alone.
+        if (
+            this.isCalculating ||
+            event.defaultPrevented ||
+            event.isComposing ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            (target instanceof HTMLElement &&
+                (target.isContentEditable || target.matches('input, textarea, select')))
+        ) {
+            return;
+        }
+
+        const key = event.key;
+
+        // Enter activates a button when that button has focus.
+        if (key === 'Enter' && target instanceof HTMLButtonElement) {
+            return;
+        }
+
+        if (/^[0-9]$/.test(key)) {
+            event.preventDefault();
+            this.enterDigit(key);
+            return;
+        }
+
+        switch (key) {
+            case '+':
+            case '-':
+            case '*':
+            case '/':
+                void this.selectOperator(key);
+                break;
+            case '.':
+                this.enterDecimal();
+                break;
+            case 'Enter':
+            case '=':
+                void this.calculate();
+                break;
+            case 'Backspace':
+                this.backspace();
+                break;
+            case 'Delete':
+                this.clearEntry();
+                break;
+            case 'Escape':
+                this.clearAll();
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+    }
+
+    private backspace(): void {
+        // Keep the first number visible while waiting for the second number.
+        if (this.waitingForSecondNumber) {
+            return;
+        }
+
+        const remaining = this.display.slice(0, -1);
+        this.errorMessage = '';
+        this.display = remaining === '' || remaining === '-' ? '0' : remaining;
+        this.replaceDisplay = false;
+    }
 
     enterDigit(digit: string): void {
         this.waitingForSecondNumber = false;

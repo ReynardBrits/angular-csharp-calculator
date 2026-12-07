@@ -5,7 +5,7 @@
 body {
     min-height: 100vh;
     margin: 0;
-    background: #eef2f9;
-    color: #18253e;
+    background: radial-gradient(ellipse at top, #f8f3e9, #e8dfcf 75%);
+    color: #231f19;
     font-family: "Segoe UI", system-ui, sans-serif;
 }

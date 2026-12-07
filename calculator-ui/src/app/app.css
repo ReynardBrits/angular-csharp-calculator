@@ -1,13 +1,21 @@
+/* Colours used across the calculator and spacing around the page */
 :host {
+    --ink: #231f19;
+    --muted: #5b5449;
+    --edge: #cdc1ad;
+    --paper: #fffaf0;
+
     display: block;
     padding: clamp(1rem, 5vw, 4rem);
 }
 
+/* Centres the calculator and limits its width */
 .workspace {
     max-width: 27rem;
     margin-inline: auto;
 }
 
+/* Places the title and Show History button on the same row */
 .page-header {
     display: flex;
     align-items: center;
@@ -24,33 +32,44 @@ p {
 }
 
 h1 {
-    font-size: clamp(1.65rem, 5vw, 2.25rem);
-    letter-spacing: -0.045em;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 750;
+    letter-spacing: -0.055em;
 }
 
+/* Controls the spacing between the calculator and history panel */
 .layout {
     display: grid;
-    gap: 1rem;
     align-items: start;
+    gap: 1.25rem;
 }
 
 .calculator,
 .history {
     min-width: 0;
     padding: clamp(0.9rem, 4vw, 1.4rem);
-    border: 1px solid #dfe5f0;
-    border-radius: 1.4rem;
-    background: #fff;
-    box-shadow: 0 12px 32px rgb(29 47 86 / 8%);
 }
 
+/* Gives the calculator its casing and raised edge */
+.calculator {
+    border: 1px solid #c4b59d;
+    border-radius: 1.5rem;
+    background: linear-gradient(#f3eadb, #e9ddc9);
+    box-shadow:
+        0 5px 0 #c4b59d,
+        0 20px 36px rgb(54 42 25 / 15%);
+}
+
+/* Styles the green screen and the row above the main number */
 .screen {
     display: grid;
     gap: 0.4rem;
     padding: 0.9rem 1rem 1rem;
-    border-radius: 1rem;
-    background: #15213a;
-    color: #fff;
+    border: 1px solid #112820;
+    border-radius: 0.9rem;
+    background: #17382e;
+    color: #efffda;
+    box-shadow: inset 0 2px 8px rgb(0 0 0 / 28%);
 }
 
 .screen-top {
@@ -60,11 +79,12 @@ h1 {
     min-height: 1.5rem;
 }
 
+/* Styles the M indicator and the pending calculation */
 .memory-indicator {
     padding: 0.15rem 0.4rem;
-    border-radius: 0.35rem;
-    background: #304365;
-    color: #e1ebff;
+    border-radius: 0.3rem;
+    background: #355b49;
+    color: #efffda;
     font-size: 0.75rem;
     font-weight: 700;
 }
@@ -72,11 +92,12 @@ h1 {
 .expression {
     min-width: 0;
     margin-left: auto;
-    color: #b8c8e5;
+    color: #bbd9bf;
     text-align: right;
     overflow-wrap: anywhere;
 }
 
+/* Makes the display right-aligned and uses smaller text for long values */
 .display {
     font-family: ui-monospace, Consolas, monospace;
     font-size: clamp(2.25rem, 9vw, 3.25rem);
@@ -91,14 +112,16 @@ h1 {
     font-size: clamp(1.15rem, 5vw, 1.65rem);
 }
 
+/* Reserves space below the screen for an error message */
 .message {
     display: flex;
     align-items: center;
     min-height: 2.5rem;
-    color: #a52233;
+    color: #8b2b23;
     font-size: 0.85rem;
 }
 
+/* Removes the default border and spacing around the controls */
 .controls {
     min-inline-size: 0;
     margin: 0;
@@ -106,6 +129,7 @@ h1 {
     border: 0;
 }
 
+/* Sets three columns for memory and four for the main keypad */
 .memory-row,
 .keypad {
     display: grid;
@@ -114,40 +138,42 @@ h1 {
 
 .memory-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
 }
 
 .keypad {
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* Default button colours and appearance */
 button {
-    border: 1px solid #dfe5f0;
-    border-radius: 0.7rem;
-    background: #f4f6fb;
-    color: #18253e;
+    --key-bg: #fcf7ed;
+    --key-hover: #f2e7d4;
+    --key-text: var(--ink);
+
+    min-width: 0;
+    border: 1px solid var(--edge);
+    border-radius: 0.65rem;
+    background: var(--key-bg);
+    color: var(--key-text);
     font: inherit;
     font-weight: 650;
     cursor: pointer;
-    transition: background-color 150ms ease, transform 150ms ease;
 }
 
-button:active:not(:disabled) {
-    transform: translateY(1px);
+/* Shows which buttons are hovered, focused, or disabled */
+button:hover:not(:disabled) {
+    background: var(--key-hover);
 }
 
 button:focus-visible {
-    outline: 3px solid #315ede;
+    outline: 3px solid #245744;
     outline-offset: 2px;
 }
 
 button:disabled {
     opacity: 0.55;
     cursor: default;
-}
-
-button:hover:not(:disabled) {
-    background: #e9eef7;
 }
 
 .history-toggle,
@@ -157,96 +183,122 @@ button:hover:not(:disabled) {
     font-size: 0.85rem;
 }
 
+/* Gives keypad buttons a raised look and moves them down when pressed */
 .keypad button {
     min-height: 3.25rem;
     font-size: 1.1rem;
+    box-shadow: 0 2px 0 var(--edge);
 }
 
+.keypad button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+/* Lets AC and equals span two columns */
 .key-wide {
     grid-column: span 2;
 }
 
+/* Gives the clear, operator, and equals buttons different colours */
 .keypad .clear {
-    color: #912739;
-    background: #fff2f4;
-}
-
-.keypad .clear:hover:not(:disabled) {
-    background: #fde4e9;
+    --key-bg: #f4dfd7;
+    --key-hover: #efd1c5;
+    --key-text: #812f28;
 }
 
 .keypad .operator {
-    color: #234bb5;
-    background: #edf2ff;
-}
-
-.keypad .operator:hover:not(:disabled) {
-    background: #dce6ff;
+    --key-bg: #dce7dc;
+    --key-hover: #cbdccb;
+    --key-text: #224b39;
 }
 
 .keypad .equals {
-    border-color: transparent;
-    background: #2855ce;
-    color: #fff;
+    --key-bg: #a83c21;
+    --key-hover: #8e2f17;
+    --key-text: #fff;
+
+    border-color: #8e2f17;
+    box-shadow: 0 2px 0 #762713;
 }
 
-.keypad .equals:hover:not(:disabled) {
-    background: #1d43ae;
+/* Styles the history panel to look like a paper receipt */
+.history {
+    position: relative;
+    background: var(--paper);
+    box-shadow: 0 10px 24px rgb(54 42 25 / 10%);
 }
 
+/* Draws the torn edge along the bottom of the receipt */
+.history::after {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: 8px;
+    background:
+        linear-gradient(135deg, var(--paper) 25%, transparent 25%) 0 0 / 16px 16px,
+        linear-gradient(225deg, var(--paper) 25%, transparent 25%) 0 0 / 16px 16px;
+    content: "";
+    pointer-events: none;
+}
+
+/* Adds dashed dividers and lets a long history list scroll */
 .history h2 {
-    font-size: 1.2rem;
-    letter-spacing: -0.025em;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed #aa9d88;
+    font-size: 1.15rem;
 }
 
 .history ul {
-    display: grid;
-    max-height: 23rem;
+    max-height: 24rem;
     overflow-y: auto;
-    margin: 0.75rem 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 0.25rem;
     list-style: none;
 }
 
 .history li {
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid #e9edf5;
-    overflow-wrap: anywhere;
+    padding-block: 0.4rem;
+    border-bottom: 1px dashed #c7baa5;
 }
 
 .history li:last-child {
     border-bottom: 0;
 }
 
-.history li span,
+/* Makes each reusable history result fill the width of its row */
+.history-entry {
+    --key-bg: transparent;
+    --key-hover: #f0e6d3;
+
+    display: grid;
+    gap: 0.2rem;
+    width: 100%;
+    padding: 0.5rem;
+    border-color: transparent;
+    font-family: ui-monospace, Consolas, monospace;
+    font-weight: 400;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.history-entry span,
 .empty-history {
-    color: #52617b;
+    color: var(--muted);
     font-size: 0.9rem;
 }
 
+.history-entry strong {
+    font-size: 1.05rem;
+}
+
+/* Places the history beside the calculator on wider screens */
 @media (min-width: 50rem) {
     .workspace.history-open {
-        max-width: 46rem;
+        max-width: 47rem;
     }
 
     .history-open .layout {
         grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
     }
-}
-
-.history-entry {
-    display: grid;
-    gap: 0.2rem;
-    width: 100%;
-    padding: 0.5rem 0.65rem;
-    border-color: transparent;
-    background: transparent;
-    text-align: left;
-    font-weight: 400;
-}
-
-.history-entry strong {
-    font-size: 1.05rem;
 }
