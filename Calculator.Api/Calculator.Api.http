@@ -1,6 +1,21 @@
-@Calculator.Api_HostAddress = http://localhost:5158
+@baseUrl = http://localhost:5158
 
-GET {{Calculator.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Decimal addition — expected HTTP 200 with result "1.75"
+POST {{baseUrl}}/api/calculate
+Content-Type: application/json
 
-###
+{
+    "left": "1.25",
+    "right": "0.5",
+    "operator": "+"
+}
+
+### Division by zero — expected HTTP 400 with an error message
+POST {{baseUrl}}/api/calculate
+Content-Type: application/json
+
+{
+    "left": "8",
+    "right": "0",
+    "operator": "/"
+}

@@ -8,7 +8,8 @@ A browser calculator built with Angular and TypeScript. The ASP.NET Core API per
 - A display that fits at least eight digits and uses smaller text for longer values.
 - **M+** adds the displayed value to memory, **M−** subtracts it, and **Recall** puts it back on the display.
 - **CE** clears the current entry. **AC** also clears the pending operation.
-- **Show history** lists successful calculations, newest first.
+- **Show history** lists successful calculations, newest first. Select a result to load it back onto the display.
+- Chained operations run from left to right, like a basic desk calculator.
 - Error messages for invalid operations, division by zero, overflow, and an unavailable API.
 
 Memory and history are held in the page and reset when you refresh it.
@@ -60,3 +61,5 @@ The result is returned as a string so Angular can display the decimal value with
 | `8 ÷ 0 =`, then `CE 2 =` | An error, followed by `4` |
 | `8 M+ AC 3 M− Recall` on a fresh page | `5` |
 | Open **Show history** | Successful calculations appear newest first |
+| `8 + 2 + 3=` | Shows `10` after the second `+`, then `13` |
+| Calculate `125 × 4 =`, select `500` in history, then press `÷ 2 =` | `250` |
